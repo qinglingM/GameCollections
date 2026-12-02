@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://little-orbit-playroom.beril1123.chatgpt.site/sitemap.xml

@@ -1,0 +1,42 @@
+<!doctype html><meta charset="utf-8"><title>Little Orbit QA</title><style>body{font:16px system-ui}iframe{border:none}.case{position:fixed;top:160px;left:0;transform-origin:top left;transform:scale(.45)}</style><h1>Little Orbit QA</h1><pre id="report"></pre><button id="run">Run viewport checks</button>
+<script>
+const sizes=[[320,568],[375,667],[390,844],[844,390],[640,360],[768,1024],[1280,800],[1920,1080],[1280,450]];
+async function test(){
+ const report=document.querySelector('#report');document.querySelector('#run').disabled=true;
+ const nap=ms=>new Promise(y=>setTimeout(y,ms));
+ for(const [w,h] of sizes){
+ const f=document.createElement('iframe');f.width=w;f.height=h;f.className='case';f.src='./games/moonpile/';document.body.append(f);
+ try{
+ await new Promise((ok,bad)=>{const until=setTimeout(()=>bad(Error('load timeout')),16000);f.onload=()=>{clearTimeout(until);ok();};});
+ const win=f.contentWindow,d=f.contentDocument,el=id=>d.getElementById(id),assert=(a,msg)=>{if(!a)throw Error(msg);};
+ await nap(80);
+ const box=node=>node.getBoundingClientRect(),inside=node=>{const b=box(node);return b.width>0&&b.left>=-.5&&b.top>=-.5&&b.right<=w+1&&b.bottom<=h+1;};
+ assert(d.documentElement.scrollWidth<=w,'overflow');assert(inside(el('sound'))&&inside(el('surface')),'play controls');assert(d.querySelector('canvas').width>0,'canvas');
+ // Freeze swing only in this disposable iframe to exercise real input/render/result controls deterministically.
+ const advance=win.Moonpile.advance;let aligned=true;
+ win.Moonpile.advance=(s,dt)=>{if(s.phase==='swing'){s.time=aligned?0:.89;return;}return advance(s,dt);};
+ const originalDrop=win.Moonpile.drop;win.Moonpile.drop=s=>{if(s.phase==='swing')s.time=aligned?0:.89;return originalDrop(s);};
+ const press=()=>el('surface').dispatchEvent(new win.PointerEvent('pointerdown',{isPrimary:true,button:0,bubbles:true}));
+ const until=async(fn,ms=6000)=>{const end=Date.now()+ms;while(!fn()){if(Date.now()>end)throw Error('state timeout');await nap(45);}};
+ for(let i=1;i<=5;i++){await nap(45);press();await until(()=>el('meter').querySelectorAll('.filled').length===i);}
+ assert(!el('result').hidden&&inside(el('again'))&&inside(el('share')),'win panel');
+ const before=box(el('again')).top;await nap(1550);assert(!el('next').children.length && Math.abs(before-box(el('again')).top)<1,'slot or button moved: '+before+' to '+box(el('again')).top+', children '+el('next').children.length);assert(el('score').textContent.includes('5'),'best');
+ el('again').click();assert(el('result').hidden,'reset');aligned=false;await nap(110);press();await until(()=>!el('result').hidden);assert(el('meter').querySelectorAll('.filled').length===0,'miss');
+ const select=d.querySelector('select');select.value='zh';select.dispatchEvent(new win.Event('change'));assert(el('again').textContent==='再玩一次','result locale');
+ report.textContent+=w+' × '+h+' PASS · play, win, loss, replay, locale, panel, slot\n';
+ }catch(e){report.textContent+=w+' × '+h+' FAIL '+e.message+'\n';}finally{f.remove();}
+ }
+ const site=document.createElement('iframe');site.className='case';site.width=1280;site.height=800;site.src='./';document.body.append(site);
+ try{
+ await new Promise(ok=>site.onload=ok);const d=site.contentDocument,w=site.contentWindow,check=(a,m)=>{if(!a)throw Error(m);};
+ const c=d.querySelector('.games li'),input=d.querySelector('#search');
+ input.value='no-match-orbit';input.dispatchEvent(new w.Event('input'));check(c.hidden && d.querySelector('#random').disabled,'empty search');
+ input.value='Moonpile';input.dispatchEvent(new w.Event('input'));check(!c.hidden,'matched search');
+ const save=c.querySelector('.save');if(save.getAttribute('aria-pressed')==='true')save.click();save.click();d.querySelector('[data-tab=saved]').click();check(!c.hidden,'favorite');
+ save.click();check(c.hidden,'remove favorite');d.querySelector('[data-tab=recent]').click();check(!c.hidden,'recent history');
+ report.textContent+='Catalog PASS · search, empty state, favorites, history\n';
+ }catch(e){report.textContent+='Catalog FAIL '+e.message+'\n';}finally{site.remove();}
+ report.textContent+='DONE';document.title='QA complete';
+}
+document.querySelector('#run').onclick=test;
+</script>
