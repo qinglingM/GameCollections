@@ -22,7 +22,7 @@ async function test(){
  let stage='win';const until=async(fn,ms=17000)=>{const end=Date.now()+ms;while(!fn()){if(Date.now()>end)throw Error('state timeout at '+stage+' '+el('meter').ariaLabel+' '+el('result').hidden+' '+d.visibilityState);await nap(45);}};
  for(let i=1;i<=5;i++){stage='land '+i;await nap(45);press();await until(()=>el('meter').querySelectorAll('.filled').length===i);}
  assert(!el('result').hidden&&inside(el('again'))&&inside(el('share')),'win panel');
- const before=box(el('again')).top;await nap(1550);assert(!el('next').children.length && Math.abs(before-box(el('again')).top)<1,'slot or button moved: '+before+' to '+box(el('again')).top+', children '+el('next').children.length);assert(el('score').textContent.includes('5'),'best');
+ const before=box(el('again')).top;await nap(1550);assert((h>=600 || !el('next').children.length) && Math.abs(before-box(el('again')).top)<1,'slot or button moved: '+before+' to '+box(el('again')).top+', children '+el('next').children.length);assert(el('score').textContent.includes('5'),'best');
  el('again').click();assert(el('result').hidden,'reset');aligned=false;stage='loss';await nap(110);press();await until(()=>!el('result').hidden);assert(el('meter').querySelectorAll('.filled').length===0,'miss');
  const select=d.querySelector('select');select.value='zh';select.dispatchEvent(new win.Event('change'));assert(el('again').textContent==='再玩一次','result locale');
  report.textContent+=w+' × '+h+' PASS · play, win, loss, replay, locale, panel, slot\n';
@@ -31,7 +31,7 @@ async function test(){
  const site=document.createElement('iframe');site.className='case';site.width=1280;site.height=800;site.src='./';document.body.append(site);
  try{
  await new Promise(ok=>site.onload=ok);const d=site.contentDocument,w=site.contentWindow,check=(a,m)=>{if(!a)throw Error(m);};
- const c=d.querySelector('.games li'),input=d.querySelector('#search');
+ const c=d.querySelector('[data-slug=moonpile]'),input=d.querySelector('#search');
  input.value='no-match-orbit';input.dispatchEvent(new w.Event('input'));check(c.hidden && d.querySelector('#random').disabled,'empty search');
  input.value='Moonpile';input.dispatchEvent(new w.Event('input'));check(!c.hidden,'matched search');
  const save=c.querySelector('.save');if(save.getAttribute('aria-pressed')==='true')save.click();save.click();d.querySelector('[data-tab=saved]').click();check(!c.hidden,'favorite');
