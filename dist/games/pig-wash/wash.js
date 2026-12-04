@@ -4,7 +4,7 @@
 (function(root){
  const PI=Math.PI,TAU=PI*2,clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
- const skin=[249,163,159],ear=[245,139,144],foot=[184,115,116];
+ const skin=[255,252,243],ear=[253,246,235],foot=[203,192,174];
  function makePig(){
   const parts=[];
   function add(c,r,color,coat=true,tilt=0){
@@ -13,13 +13,13 @@
   }
   add([.2,.08,0],[1.13,.72,.65],skin);
   add([-.66,.29,0],[.73,.68,.63],skin);
-  add([-1.33,.16,0],[.225,.225,.337],[249,143,148]);
+  add([-1.33,.16,0],[.225,.225,.337],[248,207,194]);
   for(const side of [-1,1]){
    add([-1.536,.185,side*.122],[.033,.060,.042],[96,55,60],false);
    add([-.92,.46,side*.535],[.085,.099,.052],[46,38,48],false);
    add([-.952,.493,side*.574],[.024,.024,.014],[255,248,232],false);
    add([-.59,.88,side*.37],[.181,.34,.145],ear,true,-.37);
-   add([-.63,.93,side*.457],[.110,.212,.076],[232,125,135],true,-.37);
+   add([-.63,.93,side*.457],[.110,.212,.076],[243,212,202],true,-.37);
    for(const x of [-.55,.82]){
     add([x,-.48,side*.36],[.195,.37,.17],skin);
     add([x-.018,-.765,side*.36],[.188,.116,.164],foot);
@@ -36,7 +36,20 @@
   for(let k=0;k<3;k++){const u=v[k]/part.r[k],t=d[k]/part.r[k];A+=t*t;B+=u*t;C+=u*u;}
   const delta=B*B-A*C;return delta>0&&(-B+Math.sqrt(delta))/A>.017;
  }
- function noise(x,y,z,seed){return (Math.sin(x*5+y*3.8+seed)+Math.cos(z*7-x*2+seed*2)+Math.sin(y*9+z*6-x*4)+.5*Math.cos(13*x+7*z+seed))*.2857;}
+
+ // Continuous, irregular clods and fine grit share the model's coordinates, so
+ // their texture follows the skin as the player turns the pig.
+ const grains=new Float32Array(32*32*32);
+ let hash=731;
+ for(let i=0;i<grains.length;i++){hash=(Math.imul(hash,1664525)+1013904223)>>>0;grains[i]=hash/4294967296;}
+ function soil(x,y,z){
+  const ix=Math.floor(x),iy=Math.floor(y),iz=Math.floor(z);
+  let u=x-ix,v=y-iy,w=z-iz;u*=u*(3-2*u);v*=v*(3-2*v);w*=w*(3-2*w);
+  const a=ix&31,b=(ix+1)&31,c=(iy&31)*32,d=((iy+1)&31)*32,e=(iz&31)*1024,f=((iz+1)&31)*1024;
+  const near=(grains[a+c+e]*(1-u)+grains[b+c+e]*u)*(1-v)+(grains[a+d+e]*(1-u)+grains[b+d+e]*u)*v;
+  const far=(grains[a+c+f]*(1-u)+grains[b+c+f]*u)*(1-v)+(grains[a+d+f]*(1-u)+grains[b+d+f]*u)*v;
+  return near*(1-w)+far*w;
+ }
  function game(seed=Math.random()*20){
   const parts=makePig(),cells=[],dirs=Array.from({length:40},(_,i)=>{const y=(i+.5)/20-1,h=Math.sqrt(1-y*y);return [h*Math.cos(i*2.4),y,h*Math.sin(i*2.4)];});
   let total=0;
@@ -49,7 +62,10 @@
     const len=Math.hypot(...normal);for(let i=0;i<3;i++)normal[i]/=len;
     const exposed=[normal,...dirs].some(d=>dot(normal,d)>.14&&!parts.some(other=>other!==part&&rayBlocked(point,d,other)));
     const w=exposed?Math.cos(b)*len*part.r[0]*part.r[1]*part.r[2]/(part.n*part.m):0;
-    const dirt=exposed?clamp(.90+noise(...point,seed)*.52-point[1]*.14,.03,1):0;
+    const [x,y,z]=point;
+    const clump=soil(x*3+seed,y*4,z*3);
+    const fleck=clamp((clump-.64)*4,0,.88)*clamp(y+.45,0,1);
+    const dirt=exposed?clamp(1.12+.33*clump-.52*fleck-y*.14,.32,1.55):0;
     cells.push({point,normal,dirt,w,part});total+=w;
    }
   }
@@ -103,7 +119,8 @@
      if(!p.coat)continue;
      uMap[k]=((Math.atan2(zz/p.r[2],xx/p.r[0])/TAU+1)%1)*p.n-.5;
      vMap[k]=clamp((Math.asin(clamp(yy/p.r[1],-1,1))/PI+.5)*p.m-.5,0,p.m-1.001);
-     mud[k]=noise(xx+p.c[0],yy+p.c[1],zz+p.c[2],g.seed)*.6+.22*Math.sin(49*xx+yy*8)*Math.cos(35*zz-yy*13)+.12*Math.sin(91*xx+93*yy);
+     const tx=p.c[0]+p.cs*xx-p.sn*yy+g.seed,ty=p.c[1]+p.sn*xx+p.cs*yy,tz=zz+p.c[2];
+     mud[k]=1.45*(soil(tx*6,ty*8,tz*6)-.5)+.85*(soil(tx*29,ty*34,tz*29)-.5)+.45*(soil(tx*83,ty*91,tz*83)-.5);
     }
    }
   }
@@ -116,9 +133,9 @@
      const uu=uMap[k],vv=vMap[k],ur=Math.floor(uu),vr=Math.floor(vv),fx=uu-ur,fy=vv-vr,first=p.offset+vr*p.n;
      const l=(ur+p.n)%p.n,r=(l+1)%p.n,c=g.cells;
      const aa=c[first+l].dirt*(1-fx)+c[first+r].dirt*fx,bb=c[first+p.n+l].dirt*(1-fx)+c[first+p.n+r].dirt*fx;
-     coat=clamp(((aa*(1-fy)+bb*fy)*(1.03+.25*t)-.10)*2,0,1);
+     coat=clamp(((aa*(1-fy)+bb*fy)*(1+.38*t)-.11)*1.42,0,1);
     }
-    for(let j=0;j<3;j++)out[i+j]=Math.round(((1-coat)*p.color[j]+coat*([142,100,75][j]+t*27))*light[k]);out[i+3]=255;
+    for(let j=0;j<3;j++)out[i+j]=Math.round(((1-coat)*p.color[j]+coat*([105,73,48][j]+t*68))*light[k]);out[i+3]=255;
    }
    return out;
   }
