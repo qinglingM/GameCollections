@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111321">
+  <title>月面击球 · Little Orbit</title>
+  <meta name="description" content="Swing a loose three-link club across a lunar fairway and stop the ball in bonus greens.">
+  <link rel="canonical" href="https://little-orbit-playroom.beril1123.chatgpt.site/games/moonshot/">
+  <meta property="og:title" content="Moonshot · Little Orbit">
+  <meta property="og:url" content="https://little-orbit-playroom.beril1123.chatgpt.site/games/moonshot/">
+  <meta property="og:image" content="https://little-orbit-playroom.beril1123.chatgpt.site/games/moonshot/icon.png">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="stylesheet" href="game.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Moonshot","alternateName":"月面击球","description":"Swing a loose three-link club across a lunar fairway and stop the ball in bonus greens.","image":"https://little-orbit-playroom.beril1123.chatgpt.site/games/moonshot/icon.png","gamePlatform":"Web browser","playMode":"SinglePlayer","url":"https://little-orbit-playroom.beril1123.chatgpt.site/games/moonshot/"}</script>
+  <script defer src="../../common.js"></script>
+  <script defer src="core.js"></script>
+  <script defer src="scene.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <main>
+    <header class="top">
+      <a class="brand" href="../../" data-label="back">← 游戏库</a>
+      <div class="settings">
+        <button id="rank-open" type="button" data-label="rank">排行榜</button>
+        <button id="sound" type="button" aria-label="声音" aria-pressed="true">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="waves" d="M15 9a4 4 0 0 1 0 6m2.5-8.5a8 8 0 0 1 0 11"/><path class="muted" d="m15 10 5 5m0-5-5 5"/></svg>
+        </button>
+        <select data-language aria-label="Language">
+          <option value="ja">日本語</option>
+          <option value="ko">한국어</option>
+          <option value="en">English</option>
+          <option value="th">ไทย</option>
+          <option value="zh">简体中文</option>
+        </select>
+      </div>
+    </header>
+    <div class="heading">
+      <h1 data-label="title">月面击球</h1>
+      <div id="shot" class="stones" role="img" aria-label="剩余 3 球"><i></i><i></i><i></i></div>
+    </div>
+    <div class="layout">
+      <div id="field" class="field">
+        <canvas id="scene" class="scene-layer" aria-hidden="true"></canvas>
+        <div id="surface" tabindex="0" role="group" aria-describedby="guide" aria-label="月面击球"></div>
+        <div class="telemetry">
+          <div><span data-label="distance">本球距离</span><output id="distance" aria-live="off">0.0 m</output></div>
+          <div><span data-label="score">总分</span><output id="running-score" aria-live="off">0</output></div>
+        </div>
+        <p id="guide" class="guide" role="status"></p>
+        <p id="view-note" hidden></p>
+        <div id="score-focus" class="score-focus" role="status" aria-atomic="true" hidden>
+          <span id="score-label" class="score-label"></span>
+          <p id="score" class="score"></p>
+          <span id="score-note" class="score-note"></span>
+        </div>
+        <div class="field-actions">
+          <button id="advance" class="primary" type="button" data-label="advance" hidden>下一球</button>
+        </div>
+      </div>
+      <section id="result" aria-labelledby="outcome" hidden>
+        <div id="next"></div>
+        <div class="result-details">
+          <h2 id="outcome" class="sr-only" data-label="result">本局结束</h2>
+          <p id="summary"></p>
+          <ol id="shot-log" class="shot-log"></ol>
+          <div class="actions">
+            <button id="again" class="primary" type="button" data-label="again">再玩一次</button>
+            <a id="share" class="button" href="https://x.com/intent/post" data-label="share">分享</a>
+          </div>
+          <p id="share-message" role="status"></p>
+        </div>
+      </section>
+    </div>
+    <dialog id="ranking" aria-labelledby="rank-title">
+      <div class="rank-top">
+        <h2 id="rank-title" data-label="rank">排行榜</h2>
+        <form method="dialog"><button data-label="close">关闭</button></form>
+      </div>
+      <p class="local-rank" data-label="local">仅记录此浏览器的成绩</p>
+      <table>
+        <thead><tr><th scope="col" data-label="place">名次</th><th scope="col" data-label="score">总分</th><th scope="col" data-label="longest">最远一球</th></tr></thead>
+        <tbody id="rank-entries"></tbody>
+      </table>
+      <p id="rank-empty" data-label="emptyRank">打完一局后，成绩会出现在这里。</p>
+    </dialog>
+    <noscript>Enable JavaScript to play Moonshot. 请启用 JavaScript 后游玩。</noscript>
+  </main>
+  <script defer src="../../ad.js" data-result="#result" data-inline="#next"></script>
+  <script defer src="../../ads-config.js"></script>
+</body>
+</html>

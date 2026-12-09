@@ -8,4 +8,6 @@ const translations={
  th:['เกม','รายการโปรด','เกมแนะนำ','กองหินจันทร์','ดวงจันทร์เซรามิกห้าดวงกับหอคอยจิ๋ว\nจับจังหวะแล้วปล่อยหินลงมา','เล่นเลย','เกมเรียงหิน 3 มิติ','คอลเลกชัน','คลังเกม','ค้นหาเกม','ทั้งหมด','เล่นล่าสุด','สุ่มเกม','ทุกประเภท','ใหม่ล่าสุด','ตามชื่อ','ใหม่','เรียงซ้อน','เกี่ยวกับ','ความเป็นส่วนตัว','ข้อกำหนด','ไม่พบเกมที่ตรงกัน','แตะหัวใจเพื่อบันทึกเกมที่นี่','เกมที่เล่นจะแสดงที่นี่','บันทึก','เลิกบันทึก']
 };
 const washWords={en:["Piglet Spa","A white piglet buried in mud.\nTurn and rinse to reveal its creamy white coat.","Wash & unwind"],zh:["猪猪洗澡","一只浑身裹着厚泥的小白猪。\n顺着水流，看白白的肚皮露出来。","冲洗解压"],ja:["こぶたスパ","くるりと回して、泥まみれの白いこぶたをピカピカに。","水洗い"],ko:["아기 돼지 목욕","진흙투성이 하얀 아기 돼지를 구석구석 씻어 주세요.","물놀이"],th:["สปาลูกหมู","หมุนลูกหมูสีขาวแล้วล้างโคลนออกให้ทั่วตัว","ล้างโคลน"]};
-window.word = key => washWords[Orbit.lang][["pigwash","washIntro","washing"].indexOf(key)] ?? translations[Orbit.lang][keys.indexOf(key)] ?? key;
+const timingWords = { en:'Timing', zh:'时机挑战', ja:'タイミング', ko:'타이밍', th:'จับจังหวะ' };
+const physicsWords = { en:'Physics', zh:'物理挑战', ja:'物理チャレンジ', ko:'물리 도전', th:'ฟิสิกส์' };
+window.word = key => key === 'physics' ? physicsWords[Orbit.lang] : key === 'timing' ? timingWords[Orbit.lang] : washWords[Orbit.lang][["pigwash","washIntro","washing"].indexOf(key)] ?? translations[Orbit.lang][keys.indexOf(key)] ?? key;

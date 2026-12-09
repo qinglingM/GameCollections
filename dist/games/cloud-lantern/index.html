@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f3f8f1">
+  <title>云灯升空 · Little Orbit</title>
+  <meta name="description" content="Swing a cloud lantern to charge it and ride warm air currents to a new height.">
+  <link rel="canonical" href="https://little-orbit-playroom.beril1123.chatgpt.site/games/cloud-lantern/">
+  <meta property="og:title" content="Cloud Lantern · Little Orbit">
+  <meta property="og:url" content="https://little-orbit-playroom.beril1123.chatgpt.site/games/cloud-lantern/">
+  <meta property="og:image" content="https://little-orbit-playroom.beril1123.chatgpt.site/games/cloud-lantern/icon.png">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="stylesheet" href="game.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Cloud Lantern","alternateName":"云灯升空","description":"Swing a cloud lantern to charge it and ride warm air currents to a new height.","image":"https://little-orbit-playroom.beril1123.chatgpt.site/games/cloud-lantern/icon.png","gamePlatform":"Web browser","playMode":"SinglePlayer","url":"https://little-orbit-playroom.beril1123.chatgpt.site/games/cloud-lantern/"}</script>
+  <script defer src="../../common.js"></script>
+  <script defer src="core.js"></script>
+  <script defer src="scene.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <main>
+    <header class="top">
+      <a href="../../" data-word="back">← 游戏库</a>
+      <div class="settings">
+        <button id="rank-open" type="button" data-word="rank">排行榜</button>
+        <button id="sound" type="button" aria-pressed="true" aria-label="声音">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="waves" d="M15 9a4 4 0 0 1 0 6m2.5-8.5a8 8 0 0 1 0 11"/><path class="mute" d="m15 10 5 5m0-5-5 5"/></svg>
+        </button>
+        <select data-language aria-label="Language"><option value="ja">日本語</option><option value="ko">한국어</option><option value="en">English</option><option value="th">ไทย</option><option value="zh">简体中文</option></select>
+      </div>
+    </header>
+    <h1 data-word="title">云灯升空</h1>
+    <div class="layout">
+      <section id="field" class="field" aria-labelledby="guide">
+        <canvas id="scene" class="scene" aria-hidden="true"></canvas>
+        <div id="surface" tabindex="0" role="group" aria-label="云灯升空" aria-describedby="guide"></div>
+        <div class="wind-hud" id="wind-hud" hidden>
+          <div><span data-word="charge">蓄能</span><output id="seconds">4.0 s</output></div>
+          <progress id="charge" max="1" value="0" aria-label="蓄能"></progress>
+        </div>
+        <div id="flight-hud" class="flight-hud" hidden>
+          <output id="height">0 m</output>
+          <small id="lifts"></small>
+        </div>
+        <p id="guide" class="guide">拖动云灯，松手升空</p>
+        <p id="fallback" class="note" hidden></p>
+        <div id="celebration" class="celebration" role="status" aria-atomic="true" hidden>
+          <span data-word="apex">最高高度</span>
+          <p id="score"></p>
+          <span id="bonus"></span>
+        </div>
+      </section>
+      <section id="result" class="result" aria-labelledby="score" hidden>
+        <div id="next"></div>
+        <div class="result-detail">
+          <p id="best"></p>
+          <div class="actions">
+            <button id="again" type="button" class="primary" data-word="again">再玩一次</button>
+            <a id="share" class="button" href="https://x.com/intent/post" data-word="share">分享</a>
+          </div>
+          <p id="share-feedback" role="status"></p>
+        </div>
+      </section>
+    </div>
+    <dialog id="ranking" aria-labelledby="rank-title">
+      <div class="rank-top"><h2 id="rank-title" data-word="rank">排行榜</h2><form method="dialog"><button data-word="close">关闭</button></form></div>
+      <p class="rank-note" data-word="local">仅记录此浏览器的成绩</p>
+      <div class="rank-tabs"><button type="button" id="today" aria-pressed="true" data-word="today">今日</button><button type="button" id="overall" aria-pressed="false" data-word="overall">总榜</button></div>
+      <ol id="rank-list"></ol>
+      <p id="rank-empty" data-word="empty">打完一局后，成绩会出现在这里。</p>
+    </dialog>
+  </main>
+  <script src="../../ad.js" defer data-result="#result" data-inline="#next"></script>
+  <script src="../../ads-config.js" defer></script>
+</body>
+</html>
