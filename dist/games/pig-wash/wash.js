@@ -66,7 +66,8 @@
     const clump=soil(x*3+seed,y*4,z*3);
     const fleck=clamp((clump-.64)*4,0,.88)*clamp(y+.45,0,1);
     const dirt=exposed?clamp(1.12+.33*clump-.52*fleck-y*.14,.32,1.55):0;
-    cells.push({point,normal,dirt,w,part});total+=w;
+    const washRate=dirt/(.25+.05*dirt/1.55);
+    cells.push({point,normal,dirt,w,part,washRate});total+=w;
    }
   }
   function status(){
@@ -87,7 +88,7 @@
     if(c.dirt<=0||dot(c.normal,view)<-.12)continue;
     const d2=(point[0]-c.point[0])**2+(point[1]-c.point[1])**2+(point[2]-c.point[2])**2;
     if(d2>=.085)continue;
-    c.dirt=Math.max(0,c.dirt-dt*(1-d2/.085)*4.6/(c.point[1]<-.25?1.38:1));changed=true;
+    c.dirt=Math.max(0,c.dirt-dt*(1-d2/.085)*c.washRate);changed=true;
    }
    return changed;
   }
