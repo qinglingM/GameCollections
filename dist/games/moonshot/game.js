@@ -3,11 +3,11 @@
 (() => {
   const keys = 'title back left advance result again share best points sound muted ready wind strike roll between fallback photo rank close local place score longest emptyRank distance miss landed bonus'.split(' ');
   const translations = {
-    en: ['Moonshot', '← Game library', '{n} shots left', 'Next shot', 'Round complete', 'Play again', 'Share', 'Best', 'pts', 'Sound on', 'Sound off', 'Click or press Space to start the swing. Drag to steer while it swings.', 'Winding up…', 'Swinging through the ball', 'Ball rolling', 'Ball stopped', '3D unavailable · alternate view', 'Score image saved. Attach it to your post.', 'Leaderboard', 'Close', 'Scores on this browser only', 'Rank', 'Total', 'Longest shot', 'Finish a round to see your score here.', 'Shot distance', 'Swing and miss', 'Shot complete', 'Green bonus'],
-    zh: ['月面击球', '← 返回游戏库', '剩余 {n} 球', '下一球', '本局结束', '再玩一次', '分享', '最高分', '分', '声音开', '声音关', '点击或按空格开始甩动。想改变摆势，可以按住拖动。', '摆臂正在来回甩动…', '摆臂经过击球线', '月石正在滚动', '球已停下', '当前使用备用画面', '成绩图已保存，可添加到分享帖。', '排行榜', '关闭', '仅记录此浏览器的成绩', '名次', '总分', '最远一球', '打完一局后，成绩会出现在这里。', '本球距离', '这一球挥空了', '本球结算', '果岭加分'],
-    ja: ['ムーンショット', '← ゲーム一覧', '残り{n}球', '次の球', 'ラウンド終了', 'もう一度', '共有', '最高', '点', '音あり', '音なし', 'クリックかスペースで振り始めます。ドラッグすると揺れ方が変わります。', '振り子が揺れています…', '打球点を通過中', '球が転がっています', '球が止まりました', '3Dを表示できないため代替表示中', '画像を保存しました。投稿に添付できます。', 'ランキング', '閉じる', 'このブラウザ内の記録', '順位', '合計', '最長距離', 'ラウンドを終えると記録が表示されます。', '飛距離', '空振り', 'ショット終了', 'グリーンボーナス'],
-    ko: ['문샷', '← 게임 모음', '{n}회 남음', '다음 공', '라운드 종료', '다시 하기', '공유', '최고', '점', '소리 켜짐', '소리 꺼짐', '클릭하거나 스페이스 키를 눌러 스윙을 시작하세요. 드래그하면 움직임이 바뀝니다.', '추가 앞뒤로 흔들리고 있어요…', '공을 향해 스윙 중', '공이 구르고 있어요', '공이 멈췄어요', '3D를 사용할 수 없어 대체 화면이 표시됩니다', '이미지를 저장했습니다. 게시물에 첨부하세요.', '순위표', '닫기', '이 브라우저에 저장된 기록', '순위', '합계', '최장 거리', '라운드를 마치면 기록이 표시됩니다.', '이번 거리', '헛스윙', '샷 종료', '그린 보너스'],
-    th: ['มูนช็อต', '← คลังเกม', 'เหลือ {n} ลูก', 'ลูกถัดไป', 'จบรอบ', 'เล่นอีกครั้ง', 'แชร์', 'สูงสุด', 'คะแนน', 'เปิดเสียง', 'ปิดเสียง', 'แตะหรือกด Space เพื่อเริ่มแกว่ง ลากเพื่อเปลี่ยนจังหวะ', 'ลูกตุ้มกำลังแกว่ง…', 'กำลังเหวี่ยงผ่านลูก', 'ลูกกำลังกลิ้ง', 'ลูกหยุดแล้ว', 'ใช้มุมมองสำรอง เนื่องจาก 3D ไม่พร้อมใช้งาน', 'บันทึกภาพแล้ว แนบกับโพสต์ได้เลย', 'อันดับ', 'ปิด', 'เฉพาะคะแนนในเบราว์เซอร์นี้', 'ลำดับ', 'รวม', 'ไกลที่สุด', 'เล่นจบรอบเพื่อดูคะแนนที่นี่', 'ระยะลูกนี้', 'ตีพลาด', 'จบการตี', 'โบนัสกรีน']
+    en: ['Moonshot', '← Game library', '{n} shots left', 'Next shot', 'Round complete', 'Play again', 'Share', 'Best', 'pts', 'Sound on', 'Sound off', 'Click or press Space to start the swing. Drag to steer while it swings.', 'Winding up…', 'Swinging through the ball', 'Ball rolling', 'Ball stopped', '3D unavailable · alternate view', 'Score image saved. Attach it to your post.', 'Leaderboard', 'Close', 'Scores on this browser only', 'Rank', 'Total', 'Longest shot', 'Finish a round to see your score here.', 'Distance from tee', 'Swing and miss', 'Shot complete', 'Green bonus'],
+    zh: ['月面击球', '← 返回游戏库', '剩余 {n} 球', '下一球', '本局结束', '再玩一次', '分享', '最高分', '分', '声音开', '声音关', '点击或按空格开始甩动。想改变摆势，可以按住拖动。', '摆臂正在来回甩动…', '摆臂经过击球线', '月石正在滚动', '球已停下', '当前使用备用画面', '成绩图已保存，可添加到分享帖。', '排行榜', '关闭', '仅记录此浏览器的成绩', '名次', '总分', '最远一球', '打完一局后，成绩会出现在这里。', '距发球点', '这一球挥空了', '本球结算', '果岭加分'],
+    ja: ['ムーンショット', '← ゲーム一覧', '残り{n}球', '次の球', 'ラウンド終了', 'もう一度', '共有', '最高', '点', '音あり', '音なし', 'クリックかスペースで振り始めます。ドラッグすると揺れ方が変わります。', '振り子が揺れています…', '打球点を通過中', '球が転がっています', '球が止まりました', '3Dを表示できないため代替表示中', '画像を保存しました。投稿に添付できます。', 'ランキング', '閉じる', 'このブラウザ内の記録', '順位', '合計', '最長距離', 'ラウンドを終えると記録が表示されます。', 'ティーからの距離', '空振り', 'ショット終了', 'グリーンボーナス'],
+    ko: ['문샷', '← 게임 모음', '{n}회 남음', '다음 공', '라운드 종료', '다시 하기', '공유', '최고', '점', '소리 켜짐', '소리 꺼짐', '클릭하거나 스페이스 키를 눌러 스윙을 시작하세요. 드래그하면 움직임이 바뀝니다.', '추가 앞뒤로 흔들리고 있어요…', '공을 향해 스윙 중', '공이 구르고 있어요', '공이 멈췄어요', '3D를 사용할 수 없어 대체 화면이 표시됩니다', '이미지를 저장했습니다. 게시물에 첨부하세요.', '순위표', '닫기', '이 브라우저에 저장된 기록', '순위', '합계', '최장 거리', '라운드를 마치면 기록이 표시됩니다.', '티에서의 거리', '헛스윙', '샷 종료', '그린 보너스'],
+    th: ['มูนช็อต', '← คลังเกม', 'เหลือ {n} ลูก', 'ลูกถัดไป', 'จบรอบ', 'เล่นอีกครั้ง', 'แชร์', 'สูงสุด', 'คะแนน', 'เปิดเสียง', 'ปิดเสียง', 'แตะหรือกด Space เพื่อเริ่มแกว่ง ลากเพื่อเปลี่ยนจังหวะ', 'ลูกตุ้มกำลังแกว่ง…', 'กำลังเหวี่ยงผ่านลูก', 'ลูกกำลังกลิ้ง', 'ลูกหยุดแล้ว', 'ใช้มุมมองสำรอง เนื่องจาก 3D ไม่พร้อมใช้งาน', 'บันทึกภาพแล้ว แนบกับโพสต์ได้เลย', 'อันดับ', 'ปิด', 'เฉพาะคะแนนในเบราว์เซอร์นี้', 'ลำดับ', 'รวม', 'ไกลที่สุด', 'เล่นจบรอบเพื่อดูคะแนนที่นี่', 'ระยะจากจุดตี', 'ตีพลาด', 'จบการตี', 'โบนัสกรีน']
   };
   const label = key => translations[Orbit.lang][keys.indexOf(key)];
   const el = id => document.getElementById(id);
@@ -16,7 +16,7 @@
   const ctx = canvas.getContext('2d');
   const share = el('share');
   const coarse = matchMedia('(pointer: coarse)').matches;
-  let state = Moonshot.create();
+  const state = Moonshot.create();
   const stored = Orbit.read('moonshot-fairway-rank', []);
   let board = Array.isArray(stored) ? stored.filter(entry => Number.isFinite(entry?.score) && Number.isFinite(entry?.longest)).slice(0, 10) : [];
   let best = board[0]?.score || 0;
@@ -32,6 +32,12 @@
     return new Intl.NumberFormat(Orbit.lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value) + ' m';
   }
 
+  function bearingText(bearing) {
+    const value = new Intl.NumberFormat(Orbit.lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(Math.abs(bearing));
+    const arrow = bearing < -.05 ? '←' : bearing > .05 ? '→' : '↑';
+    return arrow + ' ' + value + '°';
+  }
+
   function write(elm, value) {
     if (elm.textContent !== value) elm.textContent = value;
   }
@@ -39,6 +45,8 @@
   function updateTelemetry() {
     write(el('distance'), metres(state.distance));
     write(el('running-score'), String(state.score));
+    el('bearing').hidden = state.bearing === null;
+    if (state.bearing !== null) write(el('bearing'), bearingText(state.bearing));
   }
 
   function drawRank() {
@@ -63,7 +71,8 @@
   }
 
   function shotText(shot) {
-    const numbers = metres(shot.distance) + ' · ' + shot.points + ' ' + label('points');
+    const direction = shot.hit ? ' · ' + bearingText(shot.bearing) : '';
+    const numbers = metres(shot.distance) + direction + ' · ' + shot.points + ' ' + label('points');
     return shot.bonus ? numbers + ' · ' + label('bonus') + ' +' + shot.bonus : numbers;
   }
 
@@ -84,9 +93,12 @@
     if (settled) {
       write(el('score-label'), label(finished ? 'score' : 'distance'));
       write(el('score'), finished ? state.score + ' ' + label('points') : metres(shot.distance));
-      const stats = finished ? label('longest') + ' ' + metres(state.longest) : shot.points + ' ' + label('points');
-      const note = !finished && !shot.hit ? label('miss') : !finished && shot.bonus ? label('bonus') + ' +' + shot.bonus : '';
-      write(el('score-note'), [stats, note].filter(Boolean).join(' · '));
+      const shotNote = !shot.hit ? label('miss') : shot.bonus ? label('bonus') + ' +' + shot.bonus : '';
+      const stats = finished
+        ? [label('distance') + ' ' + metres(shot.distance), label('longest') + ' ' + metres(state.longest)]
+        : [shot.points + ' ' + label('points'), shotNote];
+      if (shot.hit) stats.unshift(bearingText(shot.bearing));
+      write(el('score-note'), stats.filter(Boolean).join(' · '));
     }
     if (finished) {
       el('summary').textContent = label('best') + ' ' + best + ' ' + label('points');
@@ -190,7 +202,7 @@
   }
 
   function reset() {
-    state = Moonshot.create();
+    Moonshot.restart(state);
     viewSettleUntil = 0;
     shareFile = null;
     revision++;

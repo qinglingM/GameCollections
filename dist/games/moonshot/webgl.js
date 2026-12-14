@@ -84,13 +84,32 @@ export function createMoonshotView(canvas, context) {
   const fairway = [standard(0x619889, { roughness: .91 }), standard(0x659d8c, { roughness: .92 })];
   for (let i = 0; i < 18; i++) {
     const left = i * 2.6, right = left + 2.6;
-    const a = .91 + left * .039, b = .91 + right * .039;
+    const a = world(Moonshot.fairwayHalfWidth(left * scale)), b = world(Moonshot.fairwayHalfWidth(right * scale));
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.Float32BufferAttribute([left,0,-a, left,0,a, right,0,-b, right,0,b], 3));
     geometry.setIndex([0,1,2, 2,1,3]);
     geometry.computeVertexNormals();
     add(geometry, fairway[i % 2]).castShadow = false;
   }
+  const centerMarks = [];
+  for (let x = 1.25; x < 46; x += .85) {
+    centerMarks.push(x,.024,0, x + .28,.024,0);
+  }
+  const centerGeometry = new THREE.BufferGeometry();
+  centerGeometry.setAttribute('position', new THREE.Float32BufferAttribute(centerMarks,3));
+  const centerLine = new THREE.LineSegments(centerGeometry, new THREE.LineBasicMaterial({
+    color:0xd2ebd4, transparent:true, opacity:.52
+  }));
+  scene.add(centerLine);
+
+  const trailGeometry = new THREE.BufferGeometry();
+  const trailPositions = new THREE.BufferAttribute(new Float32Array((Moonshot.trailLimit + 1) * 3),3);
+  trailGeometry.setAttribute('position',trailPositions);
+  const trail = new THREE.Line(trailGeometry, new THREE.LineBasicMaterial({
+    color:0xffdb92, transparent:true, opacity:.84, depthWrite:false
+  }));
+  trail.frustumCulled = false;
+  scene.add(trail);
 
   const metal = standard(0x7d99ac, { roughness: .36, metalness: .40 });
   const dark = standard(0x4d6579, { roughness: .52, metalness: .28 });
@@ -143,12 +162,13 @@ export function createMoonshotView(canvas, context) {
   const ballFocus = new THREE.Vector3();
   const desiredFocus = new THREE.Vector3();
   const addressOffset = new THREE.Vector3(-3.35, 1.55, 5.35);
-  const chaseOffset = new THREE.Vector3(-2.75, 1.38, 4.95);
-  const landingOffset = new THREE.Vector3(-2.2, 1.85, 4.95);
+  const chaseOffset = new THREE.Vector3(-4.65, 3.04, 3.18);
+  const landingOffset = new THREE.Vector3(-3.43, 3.52, 3.8);
   const cameraOffset = new THREE.Vector3();
   const desiredOffset = new THREE.Vector3();
   const trackingOffset = new THREE.Vector3();
   const armLine = new THREE.Vector3(), up = new THREE.Vector3(0,1,0);
+  const rollAxis = new THREE.Vector3(), lightOffset = new THREE.Vector3(-6,13,7);
   const links = Array.from({length:4}, () => new THREE.Vector3());
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let lastW=0,lastH=0,lastPhase;
@@ -158,7 +178,7 @@ export function createMoonshotView(canvas, context) {
     const settled = state.phase === 'between' || state.phase === 'result';
     const movingBall = rolling || settled && state.shots.at(-1)?.hit;
     const handoff = movingBall
-      ? rolling ? THREE.MathUtils.smoothstep(state.time, 0, .47) : 1
+      ? rolling ? THREE.MathUtils.smoothstep(state.time, .06, .54) : 1
       : 0;
     const head = links.at(-1);
     const sway = reduced ? 0 : 1;
@@ -171,7 +191,7 @@ export function createMoonshotView(canvas, context) {
     ballFocus.set(
       ballMesh.position.x + (settled ? .33 : .66 + lookAhead * 1.01),
       .52 + ballMesh.position.y * .56,
-      ballMesh.position.z * .79
+      ballMesh.position.z
     );
     desiredFocus.copy(addressFocus).lerp(ballFocus, handoff);
     trackingOffset.copy(chaseOffset).lerp(landingOffset, settled ? 1 : (1 - lookAhead) * .58);
@@ -218,7 +238,10 @@ export function createMoonshotView(canvas, context) {
     top.position.y=world(state.pivot.y)+.075;
     top.position.z=world(state.pivot.z)-.23;
     grassBall(state,alpha);
+    drawTrail(state);
     frameSubject(state, dt, reset);
+    sun.target.position.set(aim.x,0,aim.z);
+    sun.position.copy(sun.target.position).add(lightOffset);
     grip.visible=state.phase==='ready';
     grip.position.copy(links.at(-1));
     grip.quaternion.copy(camera.quaternion);
@@ -238,7 +261,23 @@ export function createMoonshotView(canvas, context) {
       world(THREE.MathUtils.lerp(ball.py??ball.y,ball.y,alpha)),
       world(THREE.MathUtils.lerp(ball.pz??ball.z,ball.z,alpha))
     );
-    ballMesh.rotation.z=-ball.x/Moonshot.ballRadius;
+    const distance=Math.hypot(ball.x,ball.z);
+    if (distance > 0) ballMesh.quaternion.setFromAxisAngle(rollAxis.set(ball.z / distance,0,-ball.x / distance), distance / Moonshot.ballRadius);
+    else ballMesh.quaternion.identity();
+  }
+
+  function drawTrail(state) {
+    const points = state.trail;
+    trail.visible = points.length > 0;
+    if (!trail.visible) return;
+    for (const [index,point] of points.entries()) {
+      trailPositions.setXYZ(index,world(point.x),world(point.y * .60),world(point.z));
+    }
+    if (state.phase === 'roll') {
+      trailPositions.setXYZ(points.length,ballMesh.position.x,ballMesh.position.y * .60,ballMesh.position.z);
+    }
+    trailGeometry.setDrawRange(0,points.length + (state.phase === 'roll' ? 1 : 0));
+    trailPositions.needsUpdate = true;
   }
 
   return {
