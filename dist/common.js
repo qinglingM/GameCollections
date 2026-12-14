@@ -10,8 +10,8 @@ window.Orbit = (() => {
     try { localStorage.setItem('little-orbit:' + key, JSON.stringify(value)); } catch {}
   }
   const supported = ['en','zh','ja','ko','th'];
-  let lang = read('language', null);
-  if (!supported.includes(lang)) lang = (navigator.languages || [navigator.language]).map(l => l.split('-')[0]).find(l => supported.includes(l)) || 'en';
+  const preferred = read('language', null);
+  let lang = supported.includes(preferred) ? preferred : 'en';
   function setLanguage(value, persist) {
     lang = value;
     if (persist) write('language', value);
