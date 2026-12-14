@@ -11,8 +11,8 @@ window.MoonScene=(()=>{
  // Lighting depends on the local normal and view direction, so every translation of a
  // stone can reuse the same softly shaded sprite at any screen resolution.
  function sprite(p){
-   const key=p.i??-1;if(sprites.has(key))return sprites.get(key);
-   const res=115,rx=p.r,ry=p.h,rz=p.r*.88;
+   const key=p.style??-1;if(sprites.has(key))return sprites.get(key);
+   const res=115,rx=key<0?Moonpile.base.r:1,ry=key<0?Moonpile.base.h:.345,rz=rx*.88;
    const width=Math.ceil(rx*res*2.2),height=Math.ceil((ry*ce+rx*se)*res*2.05);
    const image=document.createElement('canvas');image.width=width;image.height=height;
    const ctx=image.getContext('2d'),data=ctx.createImageData(width,height);
@@ -42,25 +42,33 @@ window.MoonScene=(()=>{
    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
    const result=s.phase==='result' && w>=850 && h>=525;
    const cx=w*(result?.33:.5);
-   const topY=Moonpile.top(s).y;
-   const scale=Math.min(w/(result?9.8:7.6),(h-(h<510?96:186))/(5.85+topY*.36),105);
+   const view=Moonpile.view(s);
+   const scale=Math.min(w/(result?9.8:7.6),(h-(h<510?96:186))/(5.85+(view.y-view.lift)*.36),105);
    const floor=h<510?h*.72:h*.70;
-   const active=s.stack.concat(s.piece?[s.piece]:s.phase==='swing'?[Moonpile.moving(s)]:[]);
-   const shiftX=Moonpile.top(s).x*.48,shiftZ=Moonpile.top(s).z*.48;
-   function project(x,y,z){x-=shiftX;z-=shiftZ;return [cx+(x*ca-z*sa)*scale,floor-(y*ce-(x*sa+z*ca)*se)*scale];}
+   const recent=Moonpile.visible(s);
+   const active=Moonpile.active(s);
+   const support=Moonpile.top(s);
+   function project(x,y,z){x-=view.x;z-=view.z;return [cx+(x*ca-z*sa)*scale,floor-((y-view.lift)*ce-(x*sa+z*ca)*se)*scale];}
    function oval(x,y,z,rx,ry,fill){const [px,py]=project(x,y,z);ctx.beginPath();ctx.ellipse(px,py,rx*scale,ry*scale,0,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();}
-   const [fx,fy]=project(0,-.42,0);const shadow=ctx.createRadialGradient(fx,fy,1,fx,fy,scale*2.6);shadow.addColorStop(0,'#3d31534a');shadow.addColorStop(.62,'#57456622');shadow.addColorStop(1,'#55446600');
-   ctx.save();ctx.translate(0,fy);ctx.scale(1,.29);ctx.translate(0,-fy);ctx.fillStyle=shadow;ctx.fillRect(fx-scale*2.7,fy-scale*2.7,scale*5.4,scale*5.4);ctx.restore();
+   if(s.stack.length<=Moonpile.visibleLayers){
+     const [fx,fy]=project(0,-.42,0);const shadow=ctx.createRadialGradient(fx,fy,1,fx,fy,scale*2.6);shadow.addColorStop(0,'#3d31534a');shadow.addColorStop(.62,'#57456622');shadow.addColorStop(1,'#55446600');
+     ctx.save();ctx.translate(0,fy);ctx.scale(1,.29);ctx.translate(0,-fy);ctx.fillStyle=shadow;ctx.fillRect(fx-scale*2.7,fy-scale*2.7,scale*5.4,scale*5.4);ctx.restore();
+     stone(Moonpile.base);
+   }
    function stone(p){
-     const item=sprite(p),[px,py]=project(p.x,p.y,p.z),sw=item.w*scale,sh=item.h*scale;
-     ctx.drawImage(item.image,px-sw/2,py-sh/2,sw,sh);
+     const item=sprite(p),[px,py]=project(p.x,p.y,p.z),size=p.style===undefined?1:p.r;
+     const sw=item.w*scale*size,sh=item.h*scale*size;
+     if(p.tilt) {
+       const {angle,forwardX,forwardZ}=p.tilt;
+       const x=Math.sin(angle)*(forwardX*ca-forwardZ*sa);
+       const y=Math.cos(angle)*ce-Math.sin(angle)*(forwardX*sa+forwardZ*ca)*se;
+       ctx.save();ctx.translate(px,py);ctx.rotate(Math.atan2(x,y));
+       ctx.drawImage(item.image,-sw/2,-sh/2,sw,sh);ctx.restore();
+     } else ctx.drawImage(item.image,px-sw/2,py-sh/2,sw,sh);
    }
-   stone(Moonpile.base);
-   for(const p of active){
-     if(s.phase==='swing'&&p.i===s.stack.length){const support=Moonpile.top(s);oval(p.x,support.y+support.h+.015,p.z,.16,.063,'#533c715c');}
-     stone(p);
-   }
-   if(s.phase==='result'&&s.won){ctx.fillStyle='#957039';for(let i=0;i<9;i++){const a=i*.698;const x=cx+Math.cos(a)*scale*1.95,y=fy-scale*(2.2+Math.sin(a)*1.45);ctx.beginPath();ctx.arc(x,y,1.8+i%3*.5,0,7);ctx.fill();}}
+   for(const p of recent)stone(p);
+   if(s.phase==='swing')oval(active.x,Moonpile.surfaceHeight(support,active.x,active.z)+.015,active.z,.16,.063,'#533c715c');
+   if(active)stone(active);
  }
  return {draw,colors};
 })();

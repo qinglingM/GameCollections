@@ -1,19 +1,19 @@
 'use strict';
 
 (() => {
-  const keys = 'title back rank charge apex again share close local today overall empty drag wind rise currents best sound mute fallback downloaded'.split(' ');
+  const keys = 'title back rank speed apex again share close local today overall empty drag keyboard rise best sound mute fallback downloaded'.split(' ');
   const words = {
-    zh: ['云灯升空','← 游戏库','排行榜','蓄能','最高高度','再玩一次','分享','关闭','仅记录此浏览器的成绩','今日','总榜','打完一局后，成绩会出现在这里。','拖动云灯再松手。键盘用方向键摆好位置，空格发射。','云灯正在摆动蓄能','云灯正在升空','搭上 {n} 股气流','最高纪录','声音开','声音关','当前使用备用画面','成绩图已保存，可添加到分享帖。'],
-    en: ['Cloud Lantern','← Game library','Leaderboard','Charge','Peak height','Play again','Share','Close','Scores on this browser only','Today','All time','Finish a round to see your score here.','Drag the lantern and let go. On keyboard, aim with the arrows and press Space.','The lantern is charging','The lantern is climbing','{n} updrafts caught','Best height','Sound on','Sound off','3D unavailable · alternate view','Score image saved. Attach it to your post.'],
-    ja: ['雲のランタン','← ゲーム一覧','ランキング','充電','最高高度','もう一度','共有','閉じる','このブラウザ内の記録','今日','全期間','ラウンドを終えると記録が表示されます。','ランタンを引いて離そう。キーボードでは矢印キーとスペースを使います。','ランタンを充電中','ランタンが上昇しています','上昇気流 {n} 回','最高記録','音あり','音なし','3Dを表示できないため代替表示中','画像を保存しました。投稿に添付できます。'],
-    ko: ['구름 등불','← 게임 모음','순위표','충전','최고 높이','다시 하기','공유','닫기','이 브라우저에 저장된 기록','오늘','전체','라운드를 마치면 기록이 표시됩니다.','등불을 드래그한 후 놓으세요. 키보드는 방향키와 스페이스 키를 사용하세요.','등불을 충전하고 있어요','등불이 떠오르고 있어요','상승 기류 {n}회','최고 기록','소리 켜짐','소리 꺼짐','3D를 사용할 수 없어 대체 화면이 표시됩니다','이미지를 저장했습니다. 게시물에 첨부하세요.'],
-    th: ['โคมเมฆ','← คลังเกม','อันดับ','พลัง','ความสูงสูงสุด','เล่นอีกครั้ง','แชร์','ปิด','เฉพาะคะแนนในเบราว์เซอร์นี้','วันนี้','ทั้งหมด','เล่นจบรอบเพื่อดูคะแนนที่นี่','ลากโคมแล้วปล่อย หรือใช้ลูกศรและกด Space','โคมกำลังสะสมพลัง','โคมกำลังลอยขึ้น','รับลมยก {n} ครั้ง','สถิติสูงสุด','เปิดเสียง','ปิดเสียง','ใช้มุมมองสำรอง เนื่องจาก 3D ไม่พร้อมใช้งาน','บันทึกภาพแล้ว แนบกับโพสต์ได้เลย']
+    zh: ['云端飞灯','← 游戏库','排行榜','球速','最高高度','再玩一次','分享','关闭','仅记录此浏览器的成绩','今日','总榜','玩完一局后，成绩会出现在这里。','左右拖动小球。滚得越快，飞得越高。松手起飞。','键盘：按住方向键滚球，空格起飞。','飞灯正在升空','最高纪录','声音开','声音关','当前使用备用画面','成绩图已保存，可添加到分享帖。'],
+    en: ['Cloud Lantern','← Game library','Leaderboard','Ball speed','Peak height','Play again','Share','Close','Scores on this browser only','Today','All time','Finish a round to see your score here.','Roll the ball left and right. Faster rolls send the lantern higher. Release to launch.','Keyboard: hold an arrow to roll, then press Space to launch.','The lantern is climbing','Best height','Sound on','Sound off','3D unavailable · alternate view','Score image saved. Attach it to your post.'],
+    ja: ['雲のランタン','← ゲーム一覧','ランキング','ボールの速さ','最高高度','もう一度','共有','閉じる','このブラウザ内の記録','今日','全期間','ラウンドを終えると記録が表示されます。','ボールを左右に転がそう。速いほど高く飛びます。指を離して発射。','矢印キーを長押しして転がし、スペースで発射。','ランタンが上昇しています','最高記録','音あり','音なし','3Dを表示できないため代替表示中','画像を保存しました。投稿に添付できます。'],
+    ko: ['구름 등불','← 게임 모음','순위표','공 속도','최고 높이','다시 하기','공유','닫기','이 브라우저에 저장된 기록','오늘','전체','라운드를 마치면 기록이 표시됩니다.','공을 좌우로 굴리세요. 빠를수록 더 높이 날아요. 손을 떼면 발사돼요.','방향키를 누르고 있으면 공이 굴러가고 스페이스 키로 발사해요.','등불이 떠오르고 있어요','최고 기록','소리 켜짐','소리 꺼짐','3D를 사용할 수 없어 대체 화면이 표시됩니다','이미지를 저장했습니다. 게시물에 첨부하세요.'],
+    th: ['โคมเมฆ','← คลังเกม','อันดับ','ความเร็วลูกบอล','ความสูงสูงสุด','เล่นอีกครั้ง','แชร์','ปิด','เฉพาะคะแนนในเบราว์เซอร์นี้','วันนี้','ทั้งหมด','เล่นจบรอบเพื่อดูคะแนนที่นี่','กลิ้งลูกบอลไปซ้ายขวา ยิ่งเร็ว โคมยิ่งลอยสูง ปล่อยนิ้วเพื่อปล่อยโคม','กดลูกศรค้างเพื่อกลิ้งลูกบอล แล้วกด Space เพื่อปล่อยโคม','โคมกำลังลอยขึ้น','สถิติสูงสุด','เปิดเสียง','ปิดเสียง','ใช้มุมมองสำรอง เนื่องจาก 3D ไม่พร้อมใช้งาน','บันทึกภาพแล้ว แนบกับโพสต์ได้เลย']
   };
-  const t = key => words[Orbit.lang][keys.indexOf(key)];
+  const t = key => (words[Orbit.lang] || words.en)[keys.indexOf(key)];
   const el = id => document.getElementById(id);
   const root = document.querySelector('main');
   const field = el('field'), surface = el('surface'), canvas = el('scene'), rank = el('ranking'), share = el('share');
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d'), playfield = el('playfield'), dock = el('dock'), track = el('track'), ball = el('ball');
   const coarse = matchMedia('(pointer: coarse)').matches;
   const liveLocale = () => new Intl.NumberFormat(Orbit.lang);
   const metres = n => liveLocale().format(Math.round(n)) + ' m';
@@ -25,17 +25,9 @@
   let state = CloudLantern.create();
   let board = Orbit.read('cloud-lantern-rank', {});
   let tab = 'today', audible = Orbit.read('sound',true) !== false;
-  let pointer, audio, renderer, layer, timer, scoreFile;
+  let pointer, rollKey, keyTime = 0, audio, renderer, layer, timer, scoreFile;
   let shareVersion = 0, fallback = false, last = 0, changed = true;
-  let displayWidth = 0, displayHeight = 0, pixelRatio = 1, lastHUD = 0, hintStart = performance.now();
-
-  function countLift() {
-    return state.lift.filter(band => band.caught).length;
-  }
-
-  function liftText() {
-    return t('currents').replace('{n}', countLift());
-  }
+  let displayWidth = 0, displayHeight = 0, pixelRatio = 1, lastHUD = 0;
 
   function renderRank() {
     const scores = list(tab === 'today' ? board?.date === day() ? board.today : [] : board?.all);
@@ -57,25 +49,30 @@
   }
 
   function renderHUD() {
-    el('seconds').textContent = Math.max(0, CloudLantern.windTime-state.time).toFixed(1) + ' s';
-    el('charge').value = state.charge;
+    const trackOffset = (state.ball - state.trackPosition) * track.clientWidth;
+    const gauge = el('speed');
+    gauge.max = Math.max(CloudLantern.referenceSpeed, state.peakSpeed * 1.15);
+    gauge.value = state.speed;
+    el('speed-value').textContent = new Intl.NumberFormat(Orbit.lang, { maximumFractionDigits: 1 }).format(state.speed) + ' m/s';
     el('height').textContent = metres(state.height);
-    el('lifts').textContent = liftText();
+    ball.style.left = (state.ball * 100) + '%';
+    ball.style.transform = 'translate(-50%, -50%) rotate(' + state.rotation + 'rad)';
+    dock.style.setProperty('--track-scroll', trackOffset + 'px');
   }
 
   function update() {
     const ready = state.phase === 'ready', finish = state.phase === 'result';
     root.dataset.phase = state.phase;
     surface.hidden = finish;
-    el('wind-hud').hidden = state.phase !== 'wind';
+    el('roll-hud').hidden = dock.hidden = !ready;
     el('flight-hud').hidden = state.phase !== 'rise';
     el('guide').hidden = finish;
-    if(!finish) el('guide').textContent = t(ready ? 'drag' : state.phase);
+    el('guide-text').textContent = t(ready ? 'drag' : 'rise');
+    el('keyboard').hidden = !ready;
     el('celebration').hidden = !finish;
     el('result').hidden = !finish;
     if (finish) {
       el('score').textContent = metres(state.score);
-      el('bonus').textContent = liftText();
       el('best').textContent = t('best') + ' ' + metres(list(board?.all)[0] ?? state.score);
     }
     renderHUD();
@@ -87,7 +84,7 @@
     document.querySelectorAll('[data-word]').forEach(node => node.textContent = t(node.dataset.word));
     el('sound').setAttribute('aria-pressed',String(audible));
     el('sound').ariaLabel = t(audible ? 'sound' : 'mute');
-    el('charge').ariaLabel = t('charge');
+    el('speed').ariaLabel = t('speed');
     surface.ariaLabel = t('title');
     el('fallback').hidden = !fallback;
     el('fallback').textContent = t('fallback');
@@ -125,10 +122,10 @@
 
   function release() {
     if(!CloudLantern.release(state)) return;
-    pointer = undefined;
+    rollKey = undefined;
     readyAudio();
     Orbit.write('recent',['cloud-lantern',...Orbit.list('recent').filter(slug=>slug!=='cloud-lantern')].slice(0,24));
-    chime([207,290],.21,.055);
+    chime([320,424,567],.35);
     update();
   }
 
@@ -148,25 +145,26 @@
     const dt = last ? Math.min(.065, Math.max(0,(now-last)/1000)) : 0;
     last = now;
     if(!document.hidden && !rank.open) {
-      const active = state.phase === 'wind' || state.phase === 'rise';
-      if(active) {
-        const events = CloudLantern.advance(state,dt);
-        if(events.includes('rise')) chime([320,424,567],.35);
-        if(events.includes('lift')) chime([530,706,890],.29);
-        if(events.includes('result')) {
-          saveScore();
-          chime([392,524,660],.41);
-        }
-        if(events.length) update();
-        if(now-lastHUD>66){renderHUD();lastHUD=now;}
-        if(events.includes('result')) {
-          el('again').focus({ preventScroll:true });
-          requestAnimationFrame(prepareShare);
-        }
+      if (rollKey && state.phase === 'ready') {
+        keyTime += dt;
+        const direction = rollKey === 'ArrowLeft' ? -1 : 1;
+        const speed = .65 + keyTime * 14;
+        changed = CloudLantern.roll(state, state.trackPosition + direction * speed * dt, dt) || changed;
       }
-      if(hintStart && now-hintStart>1150) hintStart=0;
-      state.hint=hintStart ? Math.sin(Math.PI * Math.min(1,(now-hintStart)/1150)) ** 2 : 0;
-      if(changed || active || state.hint) { redraw(dt); changed=false; }
+      const flying = state.phase === 'rise', wasRolling = state.speed > 0;
+      const completed = CloudLantern.advance(state, dt);
+      if (completed) {
+        saveScore();
+        chime([392,524,660],.41);
+        update();
+        el('again').focus({ preventScroll:true });
+        requestAnimationFrame(prepareShare);
+      }
+      if (now - lastHUD > 50 && (flying || wasRolling || changed)) {
+        renderHUD();
+        lastHUD = now;
+      }
+      if (changed || flying) { redraw(dt); changed = false; }
     }
     requestAnimationFrame(frame);
   }
@@ -216,43 +214,77 @@
     }).catch(showFallback);
   }
 
-  surface.addEventListener('pointerdown',event=>{
-    if(state.phase!=='ready'||!event.isPrimary||event.button!==0)return;
+  function readPointer(event) {
+    const elapsed = (event.timeStamp - pointer.time) / 1000;
+    if (elapsed <= 0) return false;
+    const position = pointer.trackPosition + (event.clientX - pointer.x) / pointer.width;
+    const moved = CloudLantern.roll(state, position, elapsed);
+    pointer.time = event.timeStamp;
+    return moved;
+  }
+
+  function cancelPointer(event) {
+    if (pointer?.id !== event.pointerId) return;
+    pointer = undefined;
+    CloudLantern.cancel(state);
+    changed = true;
+    renderHUD();
+  }
+
+  playfield.addEventListener('pointerdown', event => {
+    if (event.target !== surface && !dock.contains(event.target)) return;
+    const width = track.clientWidth;
+    if (state.phase !== 'ready' || !event.isPrimary || event.button !== 0 || !width) return;
     event.preventDefault();
     readyAudio();
-    hintStart=0;
     surface.focus({preventScroll:true});
     surface.setPointerCapture(event.pointerId);
-    pointer={id:event.pointerId,x:event.clientX,y:event.clientY,base:{...state.lantern}};
+    if (rollKey) CloudLantern.cancel(state);
+    rollKey = undefined;
+    pointer = { id: event.pointerId, x: event.clientX, trackPosition: state.trackPosition, time: event.timeStamp, width };
   });
-  surface.addEventListener('pointermove',event=>{
-    if(pointer?.id!==event.pointerId)return;
-    const pixelsPerUnit=Math.min(displayWidth/5.5,displayHeight/4.1);
-    const x=pointer.base.x+(event.clientX-pointer.x)/pixelsPerUnit;
-    const y=pointer.base.y-(event.clientY-pointer.y)/pixelsPerUnit;
-    changed=CloudLantern.position(state,x,y);
+  surface.addEventListener('pointermove', event => {
+    if (pointer?.id !== event.pointerId) return;
+    for (const sample of event.getCoalescedEvents?.() || []) changed = readPointer(sample) || changed;
+    changed = readPointer(event) || changed;
+    if (changed) renderHUD();
   });
-  surface.addEventListener('pointerup',event=>{if(pointer?.id===event.pointerId)release();});
-  surface.addEventListener('lostpointercapture',()=>{pointer=undefined;});
-  surface.addEventListener('touchstart',event=>event.preventDefault(),{passive:false});
-  surface.addEventListener('contextmenu',event=>event.preventDefault());
-  window.addEventListener('keydown',event=>{
-    if(rank.open||pointer||state.phase!=='ready'||![surface,document.body].includes(document.activeElement))return;
-    const moves={ArrowLeft:[-.23,0],ArrowRight:[.23,0],ArrowUp:[0,.24],ArrowDown:[0,-.24]};
-    if(event.code==='Space') {
-      event.preventDefault();
-      if(!event.repeat) { surface.focus({preventScroll:true}); release(); }
-    } else if(moves[event.code]) {
-      event.preventDefault();
-      const [x,y]=moves[event.code];
-      changed=CloudLantern.position(state,state.lantern.x+x,state.lantern.y+y);
+  surface.addEventListener('pointerup', event => {
+    if (pointer?.id !== event.pointerId) return;
+    readPointer(event);
+    pointer = undefined;
+    release();
+    if (state.phase === 'ready') {
+      CloudLantern.cancel(state);
+      changed = true;
+      renderHUD();
     }
   });
+  surface.addEventListener('pointercancel', cancelPointer);
+  surface.addEventListener('lostpointercapture', cancelPointer);
+  playfield.addEventListener('contextmenu',event=>event.preventDefault());
+  window.addEventListener('keydown', event => {
+    if (rank.open || pointer || state.phase !== 'ready' || ![surface,document.body].includes(document.activeElement)) return;
+    if (event.code === 'Space') {
+      event.preventDefault();
+      if (!event.repeat) { surface.focus({preventScroll:true}); release(); }
+    } else if (event.code === 'ArrowLeft' || event.code === 'ArrowRight') {
+      event.preventDefault();
+      if (event.repeat) return;
+      const direction = event.code === 'ArrowLeft' ? -1 : 1;
+      changed = CloudLantern.roll(state, state.trackPosition + direction * .055, .085) || changed;
+      if (!rollKey) keyTime = 0;
+      rollKey = event.code;
+      renderHUD();
+    }
+  });
+  window.addEventListener('keyup', event => { if (rollKey === event.code) rollKey = undefined; });
+  surface.addEventListener('blur', () => { rollKey = undefined; });
+  window.addEventListener('blur', () => { rollKey = undefined; });
   el('again').addEventListener('click',()=>{
     state=CloudLantern.create();
     scoreFile=null;
     shareVersion++;
-    hintStart=performance.now();
     el('share-feedback').textContent='';
     update();
     surface.focus({preventScroll:true});

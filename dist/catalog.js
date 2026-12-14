@@ -7,7 +7,7 @@ const sort = document.querySelector('#sort');
 const random = document.querySelector('#random');
 let tab = location.hash === '#saved' ? 'saved' : 'all';
 const names = {en:'Moonpile',zh:'月石叠叠',ja:'月石タワー',ko:'달돌 쌓기',th:'กองหินจันทร์'};
-const descriptions={ja:'五つの月石をタイミングよく積み上げよう。',ko:'달돌 다섯 개를 차례로 쌓으세요.',th:'จับจังหวะแล้วเรียงหินจันทร์ห้าก้อน'};
+const descriptions={ja:'タイミングよく月石を落として、どこまで積めるか挑戦しよう。',ko:'타이밍을 맞춰 달돌을 얼마나 높이 쌓을 수 있는지 도전하세요.',th:'จับจังหวะแล้วซ้อนหินจันทร์ให้สูงที่สุด'};
 const normalize = s => s.normalize('NFKC').toLocaleLowerCase().replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0)-96)).trim();
 const genres = new Set(cards.flatMap(c => (c.dataset.tags || '').split(' ').filter(Boolean)));
 for(const tag of genres) genre.add(new Option(tag,tag));

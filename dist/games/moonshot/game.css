@@ -89,6 +89,7 @@ main[data-phase="strike"] #surface, main[data-phase="roll"] #surface { cursor: d
 }
 .telemetry span { display: block; font-size: .65rem; color: var(--muted); }
 .telemetry output { font-size: clamp(.98rem, 3.6vw, 1.32rem); font-weight: 760; }
+.telemetry #bearing { display: block; color: #386b57; font-size: .72rem; }
 main[data-phase="between"] .telemetry,
 main[data-phase="result"] .telemetry { visibility: hidden; }
 .guide {

@@ -15,17 +15,32 @@ async function test(){
  const box=node=>node.getBoundingClientRect(),inside=node=>{const b=box(node);return b.width>0&&b.left>=-.5&&b.top>=-.5&&b.right<=w+1&&b.bottom<=h+1;};
  assert(d.documentElement.scrollWidth<=w,'overflow');assert(inside(el('sound'))&&inside(el('surface')),'play controls');assert(d.querySelector('canvas').width>0,'canvas');
  // Freeze swing only in this disposable iframe to exercise real input/render/result controls deterministically.
- const advance=win.Moonpile.advance;let aligned=true;
- win.Moonpile.advance=(s,dt)=>{if(s.phase==='swing'){s.time=aligned?0:.89;return;}return advance(s,dt);};
- const originalDrop=win.Moonpile.drop;win.Moonpile.drop=s=>{if(s.phase==='swing')s.time=aligned?0:.89;return originalDrop(s);};
+ const advance=win.Moonpile.advance;let aligned=true,leaning=false;
+ const fixSwing=s=>{
+  const phase=leaning?Math.asin(.43/1.85):aligned?0:Math.PI/2;
+  s.time=(phase-s.next.offset)/s.next.speed;
+  if(leaning)Object.assign(s.next,{r:1.06,h:1.06*.345});
+ };
+ win.Moonpile.advance=(s,dt)=>{if(s.phase==='swing'){fixSwing(s);return;}return advance(s,dt);};
+ const originalDrop=win.Moonpile.drop;win.Moonpile.drop=s=>{if(s.phase==='swing')fixSwing(s);return originalDrop(s);};
  const press=()=>el('surface').dispatchEvent(new win.PointerEvent('pointerdown',{isPrimary:true,button:0,bubbles:true}));
- let stage='win';const until=async(fn,ms=17000)=>{const end=Date.now()+ms;while(!fn()){if(Date.now()>end)throw Error('state timeout at '+stage+' '+el('meter').ariaLabel+' '+el('result').hidden+' '+d.visibilityState);await nap(45);}};
- for(let i=1;i<=5;i++){stage='land '+i;await nap(45);press();await until(()=>el('meter').querySelectorAll('.filled').length===i);}
- assert(!el('result').hidden&&inside(el('again'))&&inside(el('share')),'win panel');
- const before=box(el('again')).top;await nap(1550);assert((h>=600 || !el('next').children.length) && Math.abs(before-box(el('again')).top)<1,'slot or button moved: '+before+' to '+box(el('again')).top+', children '+el('next').children.length);assert(el('score').textContent.includes('5'),'best');
- el('again').click();assert(el('result').hidden,'reset');aligned=false;stage='loss';await nap(110);press();await until(()=>!el('result').hidden);assert(el('meter').querySelectorAll('.filled').length===0,'miss');
+ let stage='stack';const layers=()=>Number(el('meter').textContent.match(/\d+/)[0]);
+ const until=async(fn,ms=17000)=>{const end=Date.now()+ms;while(!fn()){if(Date.now()>end)throw Error('state timeout at '+stage+' '+el('meter').textContent+' '+el('result').hidden+' '+d.visibilityState);await nap(45);}};
+ for(let i=1;i<=7;i++){stage='land '+i;await nap(45);press();await until(()=>layers()===i);}
+ assert(el('result').hidden,'play continues after five');
+ aligned=false;stage='loss';press();await until(()=>!el('result').hidden);
+ assert(inside(el('again'))&&inside(el('share')),'result panel');
+ const before=box(el('again')).top;await nap(1550);assert((h>=600 || !el('next').children.length) && Math.abs(before-box(el('again')).top)<1,'slot or button moved: '+before+' to '+box(el('again')).top+', children '+el('next').children.length);assert(el('score').textContent.includes('7'),'best');
  const select=d.querySelector('select');select.value='zh';select.dispatchEvent(new win.Event('change'));assert(el('again').textContent==='再玩一次','result locale');
- report.textContent+=w+' × '+h+' PASS · play, win, loss, replay, locale, panel, slot\n';
+ el('again').click();assert(el('result').hidden&&layers()===0&&el('meter').textContent.includes('7'),'reset preserves best');
+ if(w===390&&h===844){
+  leaning=true;
+  for(let i=1;i<=4;i++){stage='lean '+i;press();await until(()=>layers()===i);}
+  assert(el('balance').value>.85&&el('balance').classList.contains('unsteady'),'balance warning');
+  stage='collapse';press();await until(()=>!el('result').hidden);
+  assert(el('outcome').textContent==='月石塔失衡倒下了'&&layers()===4,'centre-of-mass collapse');
+ }
+ report.textContent+=w+' × '+h+' PASS · endless play, loss, replay, locale, panel, slot\n';
  }catch(e){report.textContent+=w+' × '+h+' FAIL '+e.message+'\n';}finally{f.remove();}
  }
  const site=document.createElement('iframe');site.className='case';site.width=1280;site.height=800;site.src='./';document.body.append(site);
