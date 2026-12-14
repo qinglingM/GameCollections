@@ -1,31 +1,43 @@
 'use strict';
 const labels={
- en:['Moonpile','Game library','Drop a moonstone','Tap or press Space to drop','Tower complete!','The moon slipped','Stacked','Best','Play again','Share result','Sound','Link copied','Link ready to copy'],
- zh:['月石叠叠','返回游戏库','落下一颗月石','轻触或按空格落石','五层叠好啦！','月石滑落了','本局层数','最佳','再玩一次','分享成绩','声音','链接已复制','可复制下方链接'],
- ja:['月石タワー','ゲーム一覧','月石を落とす','タップかスペースで落とす','タワー完成！','月石が落ちた','今回','最高','もう一度','結果を共有','音','リンクをコピーしました','リンクをコピー'],
- ko:['달돌 쌓기','게임 모음','달돌 놓기','탭하거나 스페이스를 누르세요','탑 완성!','달돌이 떨어졌어요','이번 기록','최고','다시 하기','결과 공유','소리','링크 복사됨','링크 복사'],
- th:['กองหินจันทร์','คลังเกม','ปล่อยหิน','แตะหรือกด Space เพื่อปล่อย','หอคอยสำเร็จ!','หินหล่นแล้ว','ชั้นที่ซ้อน','ดีที่สุด','เล่นอีกครั้ง','แชร์ผล','เสียง','คัดลอกลิงก์แล้ว','คัดลอกลิงก์']
+ en:['Moonpile','Game library','Drop a moonstone','Tap or press Space to drop','The moon slipped','Stacked','Best','Play again','Share result','Sound','Link copied','Link ready to copy'],
+ zh:['月石叠叠','返回游戏库','落下一颗月石','轻触或按空格落石','月石滑落了','本局层数','最佳','再玩一次','分享成绩','声音','链接已复制','可复制下方链接'],
+ ja:['月石タワー','ゲーム一覧','月石を落とす','タップかスペースで落とす','月石が落ちた','今回','最高','もう一度','結果を共有','音','リンクをコピーしました','リンクをコピー'],
+ ko:['달돌 쌓기','게임 모음','달돌 놓기','탭하거나 스페이스를 누르세요','달돌이 떨어졌어요','이번 기록','최고','다시 하기','결과 공유','소리','링크 복사됨','링크 복사'],
+ th:['กองหินจันทร์','คลังเกม','ปล่อยหิน','แตะหรือกด Space เพื่อปล่อย','หินหล่นแล้ว','ชั้นที่ซ้อน','ดีที่สุด','เล่นอีกครั้ง','แชร์ผล','เสียง','คัดลอกลิงก์แล้ว','คัดลอกลิงก์']
+};
+const balanceWords={
+ en:['Centre of mass','The tower tipped'],
+ zh:['重心偏移','月石塔失衡倒下了'],
+ ja:['重心のずれ','タワーが崩れた'],
+ ko:['무게중심 이동','탑이 무너졌어요'],
+ th:['จุดศูนย์ถ่วง','หอคอยล้มแล้ว']
 };
 const el=id=>document.getElementById(id), canvas=el('world'),surface=el('surface');
-let state=Moonpile.create(),best=Math.min(5,Math.max(0,Number(Orbit.read('moonpile-best',0))||0)),started=false;
+let state=Moonpile.create(),best=Math.max(0,Math.floor(Number(Orbit.read('moonpile-best',0))||0)),started=false;
 let audible=Orbit.read('sound',true)!==false,context,last=0;
 let draw=()=>MoonScene.draw(canvas,state);
 function wording(){return labels[Orbit.lang]||labels.en;}
 function renderText(){
  const l=wording();document.title=l[0]+' · Little Orbit';document.querySelector('h1').textContent=l[0];
+ const [balance,collapse]=balanceWords[Orbit.lang]||balanceWords.en;
  el('back').textContent=l[1];surface.ariaLabel=l[2];el('hint').textContent=l[3];
- el('outcome').textContent=l[state.won?4:5];el('score').textContent=l[6]+' '+state.stack.length+' / 5 · '+l[7]+' '+best;
- el('again').textContent=l[8];el('share').textContent=l[9];el('sound').ariaLabel=l[10];el('sound').setAttribute('aria-pressed',String(audible));
- el('meter').ariaLabel=l[6]+' '+state.stack.length+' / 5';
- [...el('meter').children].forEach((dot,i)=>dot.classList.toggle('filled',i<state.stack.length));
+ el('outcome').textContent=state.collapse?collapse:l[4];el('score').textContent=l[5]+' '+state.stack.length+' · '+l[6]+' '+best;
+ el('again').textContent=l[7];el('share').textContent=l[8];el('sound').ariaLabel=l[9];el('sound').setAttribute('aria-pressed',String(audible));
+ el('meter').textContent=l[5]+' '+state.stack.length+' · '+l[6]+' '+best;
+ el('balance-label').textContent=balance;
+ el('balance').value=Math.min(1,state.load);
+ el('balance').classList.toggle('unsteady',state.load>=.7);
 }
 function unlock(){try{const T=window.AudioContext||window.webkitAudioContext;if(T){if(!context && navigator.audioSession)navigator.audioSession.type="playback";context??=new T();if(context.state==='suspended')context.resume().catch(()=>{});}}catch{}}
 function chime(event){
  if(!context||!audible)return;
- const now=context.currentTime,base=event==='slip'?182:350+state.stack.length*41;
- for(const [ratio,amp,decay] of [[1,.10,.38],[2.76,.035,.16],[4.18,.014,.09]]){
- const o=context.createOscillator(),g=context.createGain();o.frequency.value=base*ratio;o.type='sine';g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(amp,now+.009);g.gain.exponentialRampToValueAtTime(.0001,now+decay);
- o.connect(g);g.connect(context.destination);o.start(now);o.stop(now+decay+.02);}
+ const base=event==='collapse'?132:event==='slip'?182:350+Math.min(state.stack.length,20)*41;
+ const notes=event==='collapse'?[[1,.11,.42,0],[1.31,.08,.34,.17],[.82,.12,.48,.36]]:[[1,.10,.38,0],[2.76,.035,.16,0],[4.18,.014,.09,0]];
+ for(const [ratio,amp,decay,delay] of notes){
+ const start=context.currentTime+delay;
+ const o=context.createOscillator(),g=context.createGain();o.frequency.value=base*ratio;o.type='sine';g.gain.setValueAtTime(.0001,start);g.gain.exponentialRampToValueAtTime(amp,start+.009);g.gain.exponentialRampToValueAtTime(.0001,start+decay);
+ o.connect(g);g.connect(context.destination);o.start(start);o.stop(start+decay+.02);}
 }
 function drop(){
  if(document.hidden||!Moonpile.drop(state))return;
@@ -40,7 +52,7 @@ function frame(time){
  if(event){
  if(event!=='lose')chime(event);
  if(state.stack.length>best){best=state.stack.length;Orbit.write('moonpile-best',best);}
- renderText();el('feedback').textContent=el('meter').ariaLabel;
+ renderText();el('feedback').textContent=el('meter').textContent;
  if(state.phase==='result'){
  surface.hidden=true;el('result').hidden=false;document.querySelector('main').classList.add('finished');el('again').focus({preventScroll:true});}
  }
@@ -62,12 +74,12 @@ function prepareShare(){
  const view=document.createElement('canvas');
  MoonScene.draw(view,{...state,phase:'portrait'},760,650);g.drawImage(view,0,80,1080,824);
  g.textAlign='center';g.fillStyle='#50405d';g.font='600 44px system-ui';g.fillText(wording()[0]+' · Little Orbit',540,108);
- g.font='bold 80px system-ui';g.fillText(wording()[6]+'  '+state.stack.length+' / 5',540,965);
+ g.font='bold 80px system-ui';g.fillText(wording()[5]+'  '+state.stack.length,540,965);
  art.toBlob(blob=>{if(blob&&revision===cardRevision)cardFile=new File([blob],'moonpile-result.png',{type:'image/png'});},'image/png');
 }
 const shareLink=el('share');
 function shareDetails(){
- const url=new URL('.',location.href).href,text=wording()[0]+' · '+state.stack.length+' / 5  #月石叠叠游戏';
+ const url=new URL('.',location.href).href,text=wording()[0]+' · '+state.stack.length+'  #月石叠叠游戏';
  shareLink.href='https://x.com/intent/post?'+new URLSearchParams({text,url});
  shareLink.target=matchMedia('(pointer:coarse)').matches?'_self':'_blank';
  return {url,text};
@@ -77,7 +89,7 @@ shareLink.onclick=async e=>{
  if(navigator.share && matchMedia('(pointer:coarse)').matches){
  e.preventDefault();
  try{const withFile=cardFile&&navigator.canShare?.({files:[cardFile]});await navigator.share(withFile?{files:[cardFile],text:text+' '+url}:{text,url});}
- catch(error){if(error.name!=='AbortError')el('sharemsg').textContent=wording()[12]+' '+url;}
+ catch(error){if(error.name!=='AbortError')el('sharemsg').textContent=wording()[11]+' '+url;}
  }else if(cardFile){
  const a=document.createElement('a');const objectURL=URL.createObjectURL(cardFile);a.href=objectURL;a.download=cardFile.name;a.click();setTimeout(()=>URL.revokeObjectURL(objectURL),5000);
  }
