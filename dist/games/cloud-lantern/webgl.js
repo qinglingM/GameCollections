@@ -43,7 +43,6 @@ export function createCloudView(canvas, context) {
   const copper = material(palette.brass, { metalness: .33, roughness: .37 });
   const glow = material(palette.cream, { emissive: 0xffbb58, emissiveIntensity: .20, roughness: .35 });
   const sphere = new THREE.SphereGeometry(1, 22, 15);
-  const rod = new THREE.CylinderGeometry(.04, .066, 1, 16);
   const add = (geometry, mat, parent = scene) => {
     const object = new THREE.Mesh(geometry, mat);
     object.castShadow = true;
@@ -60,19 +59,26 @@ export function createCloudView(canvas, context) {
   lawn.rotation.x = -Math.PI / 2;
   lawn.position.set(0, -.26, -12);
   lawn.castShadow = false;
-  const plinth = add(new THREE.CylinderGeometry(1.39, 1.48, .21, 44), paint);
+  const stand = new THREE.Group();
+  scene.add(stand);
+  const {pivot,rodLength} = CloudLantern;
+  const plinth = add(new THREE.CylinderGeometry(1.39, 1.48, .21, 44), paint, stand);
   plinth.position.set(-.68, -.145, 0);
-  const tile = add(new THREE.CylinderGeometry(1.33, 1.33, .06, 44), enamel);
+  const tile = add(new THREE.CylinderGeometry(1.33, 1.33, .06, 44), enamel, stand);
   tile.position.set(-.68, -.013, 0);
-  box(scene, paint, -1.45, 1.55, -.43, .16, 3.13, .20);
-  box(scene, enamel, -.72, 3.18, -.42, 1.61, .16, .23);
-  box(scene, copper, 0, 3.15, -.22, .23, .18, .46);
-  const stations = [0, 1, 2, 3].map(i => {
-    const part = add(sphere, i === 0 ? paint : copper);
-    part.scale.setScalar(i === 0 ? .13 : .077);
-    return part;
-  });
-  const links = [0, 1, 2].map(i => add(rod, i === 1 ? enamel : paint));
+  box(stand, paint, -1.45, pivot.y / 2, -.43, .16, pivot.y, .20);
+  box(stand, enamel, -.72, pivot.y, -.42, 1.61, .16, .23);
+  box(stand, copper, pivot.x, pivot.y, -.22, .23, .18, .46);
+  const swing = new THREE.Group();
+  swing.position.set(pivot.x, pivot.y, 0);
+  stand.add(swing);
+  const rod = add(new THREE.CylinderGeometry(.055, .067, rodLength, 16), paint, swing);
+  rod.position.y = -rodLength / 2;
+  for (const height of [0,-rodLength]) {
+    const pin = add(sphere, copper, swing);
+    pin.scale.setScalar(.082);
+    pin.position.y = height;
+  }
 
   const lamp = new THREE.Group();
   scene.add(lamp);
@@ -96,39 +102,25 @@ export function createCloudView(canvas, context) {
   hook.position.y = .36;
   const foot = add(new THREE.CylinderGeometry(.115, .16, .07, 20), paint, lamp);
   foot.position.y = -.34;
-  const halo = add(new THREE.TorusGeometry(.39, .012, 8, 36), new THREE.MeshBasicMaterial({
-    color: 0xfff2bb, transparent: true, opacity: .58, depthWrite: false
-  }));
-  halo.castShadow = false;
-
   const cloudMat = material(0xf1f1da, { roughness: .93 });
   const lofts = [1.85,7,15,25,39,64,92,120,154,192,236,287,345,418];
-  for (const [index, level] of lofts.entries()) {
+  function cloudLayer(index) {
+    const layer = new THREE.Group();
+    scene.add(layer);
     for (let cluster = 0; cluster < 3; cluster++) {
       const cx = (cluster - 1) * 5.7 + Math.sin(index * 1.47 + cluster) * 2.4;
       for (let i = 0; i < 5; i++) {
-        const puff = add(sphere, cloudMat);
+        const puff = add(sphere, cloudMat, layer);
         puff.castShadow = puff.receiveShadow = false;
-        puff.position.set(cx + (i - 2) * .64, level + (i % 3) * .24, -2.1 - cluster * .82 - index % 2);
+        puff.position.set(cx + (i - 2) * .64, (i % 3) * .24, -2.1 - cluster * .82 - index % 2);
         puff.scale.set(.77 + i % 3 * .18, .30 + i % 3 * .13, .52);
       }
     }
+    return layer;
   }
-
-  const breezes = Array.from({ length: 3 }, () => {
-    const group = new THREE.Group();
-    scene.add(group);
-    const ripple = new THREE.TorusGeometry(1, .018, 6, 48);
-    for (let i = 0; i < 4; i++) {
-      const mat = new THREE.MeshBasicMaterial({ color: 0xe8ffbd, transparent: true, opacity: .49 - i * .072, depthWrite: false });
-      const mesh = add(ripple, mat, group);
-      mesh.rotation.x = -Math.PI / 2;
-      mesh.position.y = (i - 1.5) * .24;
-      mesh.scale.setScalar(1 - i * .11);
-      mesh.castShadow = false;
-    }
-    return group;
-  });
+  for (const [index, level] of lofts.entries()) cloudLayer(index).position.y = level;
+  const upperLofts = [0,1,2].map(index => cloudLayer(lofts.length + index));
+  const highCloudStart = lofts.at(-1), cloudSpacing = 18;
 
   const trail = new THREE.BufferGeometry();
   const dots = new THREE.BufferAttribute(new Float32Array(26 * 3), 3);
@@ -139,9 +131,6 @@ export function createCloudView(canvas, context) {
   trailMesh.frustumCulled = false;
   trail.setDrawRange(0, 0);
   scene.add(trailMesh);
-  const up = new THREE.Vector3(0, 1, 0);
-  const points = Array.from({ length: 4 }, () => new THREE.Vector3());
-  const delta = new THREE.Vector3();
   const focus = new THREE.Vector3();
   const wanted = new THREE.Vector3();
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -151,37 +140,34 @@ export function createCloudView(canvas, context) {
   function draw(state, dt = 0) {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
+    const rising = state.phase !== 'ready';
     if (w !== w0 || h !== h0) {
       w0 = w; h0 = h;
       renderer.setSize(w, h, false);
-      const aspect = w / h, halfHeight = Math.max(2.05, 2.75 / aspect);
-      camera.left = -halfHeight * aspect;
+    }
+    const aspect = w / h;
+    const halfHeight = Math.max(rising ? 2.05 : 3.35, 2.75 / aspect);
+    if (camera.top !== halfHeight || camera.right !== halfHeight * aspect) {
       camera.right = halfHeight * aspect;
+      camera.left = -camera.right;
       camera.top = halfHeight;
       camera.bottom = -halfHeight;
       camera.updateProjectionMatrix();
     }
-    const rising = state.phase === 'rise' || state.phase === 'result';
     const p = state.lantern;
-    points[0].set(0, CloudLantern.anchor.y, 0);
-    state.joints.forEach((joint, i) => points[i + 1].set(joint.x, joint.y, 0));
-    stations.forEach((station, i) => station.position.copy(points[i]));
-    links.forEach((link, i) => {
-      delta.subVectors(points[i + 1], points[i]);
-      link.position.copy(points[i]).addScaledVector(delta, .5);
-      link.scale.y = delta.length();
-      link.quaternion.setFromUnitVectors(up, delta.normalize());
-    });
-    lamp.position.set(p.x, p.y - (rising ? 0 : .35), 0);
-    lamp.rotation.z = rising
-      ? p.angle || 0
-      : Math.atan2(points[2].x - points[3].x, points[2].y - points[3].y) * -.72;
-    glow.emissiveIntensity = rising ? 1.08 : .26 + state.charge * 1.75;
-    halo.visible = state.phase === 'ready';
-    halo.position.copy(lamp.position);
-    halo.material.opacity = .50 + (state.hint || 0) * .18;
+    stand.visible = p.y < 6;
+    swing.rotation.z = CloudLantern.armAngle(state.trackPosition);
+    lamp.position.set(p.x, p.y, 0);
+    lamp.rotation.z = p.angle;
+    glow.emissiveIntensity = rising ? 1.08 : .26 + CloudLantern.glow(state) * 1.75;
+    const firstLoft = Math.floor((p.y - highCloudStart) / cloudSpacing);
+    for (const [index, layer] of upperLofts.entries()) {
+      const level = firstLoft + index;
+      layer.visible = level > 0;
+      layer.position.y = highCloudStart + level * cloudSpacing;
+      layer.position.x = Math.sin(level * 1.7) * 1.2;
+    }
 
-    const height = state.height;
     if (!rising) {
       sparks.length = 0;
       lastTrailY = -Infinity;
@@ -193,14 +179,7 @@ export function createCloudView(canvas, context) {
     for (const [i, spark] of sparks.entries()) dots.setXYZ(i, spark.x + spark.wobble * .10, spark.y - .34, Math.sin(i * 3) * .14);
     dots.needsUpdate = true;
     trail.setDrawRange(0, sparks.length);
-    state.lift.forEach((band, i) => {
-      const group = breezes[i];
-      group.position.set(band.x, (state.startY || 0) + band.y, 0);
-      group.visible = rising && Math.abs(height - band.y) < 10;
-      group.children.forEach(mesh => { mesh.material.color.set(band.caught ? 0xffd983 : 0xe8ffbd); });
-    });
-
-    wanted.set(rising ? p.x * .93 : -.36 + p.x * .16, rising ? p.y + .52 : 1.69 + (p.y - 1) * .15, 0);
+    wanted.set(rising ? p.x * .93 : -.25, rising ? p.y + .52 : 2.65, 0);
     if (!priorPhase || state.phase === 'ready' && priorPhase !== 'ready') focus.copy(wanted);
     else {
       const damping = 1 - Math.exp(-(reduced ? 22 : rising ? 22 : 6) * dt);
@@ -209,7 +188,6 @@ export function createCloudView(canvas, context) {
     if (rising && Math.abs(wanted.y - focus.y) > 1.30) focus.y = wanted.y - 1.30;
     camera.position.set(focus.x + 1.38, focus.y + (rising ? .56 : 1.02), 7.5);
     camera.lookAt(focus);
-    halo.quaternion.copy(camera.quaternion);
     priorPhase = state.phase;
     renderer.render(scene, camera);
   }
